@@ -238,7 +238,7 @@ export function buildEDL(project, analyses, settings) {
     const an = analyses[img.imageId];
     if (o.scream) {
       const d = Math.round(SCREAM_DUR * fps) / fps;
-      segments.push({ i: segments.length, shotId: null, screamOf: sh.id, scream: true, imageId: img.imageId, start: t, end: t + d, move: 'scream', intensity: 1, beat: 'climax', analysis: an || null, seed: Math.floor(r() * 1e6), dir: 1, focusStart: 0, expStart: 0, vfx: 1 });
+      segments.push({ i: segments.length, shotId: null, screamOf: sh.id, scream: true, imageId: img.imageId, start: t, end: t + d, move: 'scream', intensity: 1, beat: 'climax', analysis: an || null, screamZoom: clamp(Number(scrCfg.zoom) || 1, 0.8, 2.2), screamFocus: scrCfg.focus || null, seed: Math.floor(r() * 1e6), dir: 1, focusStart: 0, expStart: 0, vfx: 1 });
       t += d;
       return;
     }
@@ -430,7 +430,7 @@ function moveCamera(seg, u, a) {
     case 'rack_focus': { const c = towards(0.6); fx = c.x; fy = c.y; z = 1.1 + 0.1 * e * k; fx = lerp(fx, F.x, 0.2 * e); blur = (seg.dir > 0 ? (1 - smooth(u * 1.6)) : smooth((u - 0.55) * 2.2)) * 2.4; parZ = 0.35 * e; break; }
     case 'parallax_dolly': { fx = 0.5 + seg.dir * lerp(-0.22, 0.22, e) * k; fy = lerp(0.5, F.y, 0.3); z = 1.12; parX = seg.dir * (e - 0.5) * 2.4; break; }
     case 'breathing': { const c = towards(0.55); fx = c.x; fy = c.y; z = 1.12 + 0.09 * e * k + Math.sin(u * 6.28 * 1.3) * 0.01; fx += Math.sin(u * 2.3 + seg.seed) * 0.08; fy += Math.cos(u * 1.7 + seg.seed) * 0.05; parX = Math.sin(u * 5.1) * 0.5; parY = Math.cos(u * 3.7) * 0.35; break; }
-    case 'scream': { fx = lerp(0.5, F.x, 0.95); fy = lerp(0.5, F.y, 0.95); z = 2.05 + 0.55 * u; r = (seg.seed % 2 ? 1 : -1) * 0.03 * Math.sin(u * 40); break; }
+    case 'scream': { const SF = seg.screamFocus || F; fx = lerp(0.5, SF.x, 0.95); fy = lerp(0.5, SF.y, 0.95); z = (2.05 + 0.55 * u) * (seg.screamZoom || 1); r = (seg.seed % 2 ? 1 : -1) * 0.03 * Math.sin(u * 40); break; }
     case 'locked_cctv': { const step = u < 0.46 ? 0 : 1; const c = towards(step ? 0.75 : 0); fx = c.x; fy = c.y; z = step ? 1.3 : 1.05; break; }
   }
   return { fx, fy, z, r, parX, parY, parZ, blur };
